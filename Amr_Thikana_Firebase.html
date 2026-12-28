@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Amr Thikana - মালয়েশিয়া ভিসা ও প্রসেসিং ট্র্যাকার</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top App Bar -->
+    <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-emerald-900 text-white sticky top-0 z-30 shadow-lg">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shadow-inner">
+                    <i class="fa-solid fa-plane-departure text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wide leading-tight flex items-center gap-2">
+                        Amr Thikana
+                        <span class="text-[10px] font-semibold uppercase tracking-wider bg-emerald-500 text-navy-950 px-2 py-0.5 rounded-full">MY-BD</span>
+                    </h1>
+                    <p class="text-xs text-slate-300 font-medium">মালয়েশিয়া ভিসা ও প্রসেসিং ট্র্যাকার</p>
+                </div>
+            </div>
+            <button onclick="showHelpModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 transition" title="সাহায্য ও নির্দেশিকা">
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-3xl mx-auto px-4 pt-5">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: CANDIDATE PORTAL (যাত্রী পোর্টাল)    -->
+        <!-- ========================================== -->
+        <section id="view-candidate" class="fade-in space-y-5">
+            
+            <!-- Search Hero Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center gap-2 text-emerald-700 font-semibold text-sm mb-1">
+                    <i class="fa-solid fa-passport"></i>
+                    <span>আপনার বর্তমান অবস্থান যাচাই করুন</span>
+                </div>
+                <h2 class="text-lg font-bold text-slate-900 mb-3">পাসপোর্ট নাম্বার দিয়ে তথ্য খুঁজুন</h2>
+                
+                <form id="search-form" onsubmit="handleSearch(event)" class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="passport-search-input" placeholder="যেমন: A01234567" 
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-semibold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+                            required>
+                    </div>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold px-6 py-3 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                        <span>যাচাই করুন</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <p class="mt-3 text-xs text-slate-500">আপনার এজেন্টের দেওয়া পাসপোর্ট নম্বর ব্যবহার করুন।</p>
+            </div>
+
+            <!-- Candidate Result Area -->
+            <div id="candidate-result-area" class="hidden space-y-5 fade-in">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Empty / Initial State Prompt -->
+            <div id="candidate-empty-state" class="bg-white/60 border border-dashed border-slate-300 rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">আপনার ফাইল ও টাকার হিসাব দেখুন</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">উপরের বক্সে আপনার পাসপোর্ট নাম্বার লিখে "যাচাই করুন" বাটনে চাপ দিন। আপনার কাজের অগ্রগতি এবং জমা দেওয়া টাকার বিস্তারিত হিসাব দেখতে পাবেন।</p>
+            </div>
+
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: AGENT ADMIN PANEL (এজেন্ট ড্যাশবোর্ড) -->
+        <!-- ========================================== -->
+        <section id="view-agent" class="hidden fade-in space-y-5">
+            
+            <!-- Agent Login Lock Screen -->
+            <div id="agent-lock-screen" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-md mx-auto mt-4 text-center">
+                <div class="w-14 h-14 bg-navy-900 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl shadow-md">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900">এজেন্ট লগইন প্যানেল</h2>
+                <p class="text-sm text-slate-500 mt-1">Firebase-এ তৈরি করা এজেন্টের Gmail ও Password দিয়ে প্রবেশ করুন</p>
+                <form onsubmit="handleAgentLogin(event)" class="mt-5 space-y-3">
+                    <input type="email" id="agent-email-input" autocomplete="username" placeholder="এজেন্টের Gmail ঠিকানা" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900" required>
+                    <input type="password" id="agent-password-input" autocomplete="current-password" placeholder="Password" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900" required>
+                    <button type="submit" id="agent-login-button" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-semibold py-3 rounded-xl shadow-md transition">ড্যাশবোর্ডে প্রবেশ করুন <i class="fa-solid fa-lock-open ml-1"></i></button>
+                </form>
+            </div>
+
+            <!-- Agent Unlocked Dashboard -->
+            <div id="agent-dashboard-content" class="hidden space-y-5">
+                
+                <!-- Top Action Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">এজেন্ট কন্ট্রোল প্যানেল</h2>
+                        <p class="text-xs text-slate-500">সকল যাত্রীর পাসপোর্ট, কাজ ও পেমেন্ট পরিচালনা করুন</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openCandidateModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>নতুন যাত্রী যোগ করুন</span>
+                        </button>
+                        <button onclick="logoutAgent()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl transition" title="লক করুন">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats Grid -->
+                <div class="grid grid-cols-3 gap-3" id="agent-stats-grid">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Filter & Search Bar for Agent -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2.5 justify-between">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="agent-filter-input" oninput="renderAgentCandidateList()" placeholder="নাম, পাসপোর্ট বা কোম্পানির নাম দিয়ে খুঁজুন..." 
+                                class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <button onclick="resetDemoData()" class="text-xs text-rose-600 hover:bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl font-medium transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>ডেমো ডাটা রিসেট</span>
+                        </button>
+                    </div>
+
+                    <!-- Candidate Cards List -->
+                    <div id="agent-candidate-list" class="space-y-3 pt-1">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAVIGATION BAR (Mobile App Feel)    -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <div class="max-w-3xl mx-auto grid grid-cols-2 h-16">
+            <button onclick="switchTab('candidate')" id="nav-btn-candidate" class="flex flex-col items-center justify-center gap-1 text-emerald-600 font-bold border-t-2 border-emerald-600 transition">
+                <i class="fa-solid fa-magnifying-glass-location text-lg"></i>
+                <span class="text-xs">যাত্রী পোর্টাল (চেক)</span>
+            </button>
+            <button onclick="switchTab('agent')" id="nav-btn-agent" class="flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-medium border-t-2 border-transparent transition">
+                <i class="fa-solid fa-user-tie text-lg"></i>
+                <span class="text-xs">এজেন্ট ড্যাশবোর্ড</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL: ADD / EDIT CANDIDATE                -->
+    <!-- ========================================== -->
+    <div id="candidate-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            
+            <!-- Modal Header -->
+            <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between shrink-0">
+                <h3 id="modal-title" class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-file-signature text-emerald-400"></i>
+                    <span>যাত্রীর তথ্য হালনাগাদ</span>
+                </h3>
+                <button onclick="closeCandidateModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <form id="candidate-form" onsubmit="saveCandidateData(event)" class="p-5 overflow-y-auto space-y-5 flex-1">
+                <input type="hidden" id="edit-candidate-id">
+
+                <!-- Section 1: Basic Info -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-bold text-emerald-700 uppercase tracking-wider border-b border-slate-200 pb-1">১. যাত্রীর প্রাথমিক তথ্য</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">যাত্রীর পূর্ণ নাম *</label>
+                            <input type="text" id="field-name" required placeholder="যেমন: মোঃ রহিম উদ্দিন" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">পাসপোর্ট নাম্বার *</label>
+                            <input type="text" id="field-passport" required placeholder="যেমন: A01234567" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">মোবাইল নাম্বার</label>
+                            <input type="tel" id="field-phone" placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">মালয়েশিয়ার কোম্পানির নাম *</label>
+                            <input type="text" id="field-company" required placeholder="যেমন: Top Glove Sdn Bhd" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">কাজের ধরন / পদবী *</label>
+                            <input type="text" id="field-job" required placeholder="যেমন: ফ্যাক্টরি ওয়ার্কার / কনস্ট্রাকশন" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">মোট চুক্তি (টাকা)</label>
+                            <input type="number" id="field-total-package" value="550000" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Important Dates -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-bold text-emerald-700 uppercase tracking-wider border-b border-slate-200 pb-1">২. গুরুত্বপূর্ণ তারিখ ও সময়সূচি</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">মেডিক্যালের তারিখ (যদি নির্ধারিত হয়)</label>
+                            <input type="text" id="field-medical-date" placeholder="যেমন: ২৫ নভেম্বর ২০২৬ (সকাল ৯টা)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ফ্লাইটের তারিখ ও সময়সূচি</label>
+                            <input type="text" id="field-flight-date" placeholder="যেমন: ১৫ ডিসেম্বর ২০২৬, রাত ১১:৩০ (MH-197)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Payment Installments (৫টি ধাপে টাকার হিসাব) -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                        <h4 class="text-sm font-bold text-emerald-700 uppercase tracking-wider">৩. ধাপ অনুযায়ী জমা টাকার হিসাব</h4>
+                        <span class="text-xs text-slate-500">জমাকৃত টাকার পরিমাণ লিখুন</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200/70">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">১ম ধাপ: পাসপোর্ট জমার সাথে (লক্ষ্য: ৫০,০০০৳)</label>
+                            <input type="number" id="pay-step-1" min="0" value="0" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">২য় ধাপ: মেডিক্যাল রিপোর্টের পর (লক্ষ্য: ১,০০,০০০৳)</label>
+                            <input type="number" id="pay-step-2" min="0" value="0" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">৩য় ধাপ: কলিং পেপার আসার পর (লক্ষ্য: ২,০০,০০০৳)</label>
+                            <input type="number" id="pay-step-3" min="0" value="0" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">৪র্থ ধাপ: ই-ভিসা আসার পর (লক্ষ্য: ১,০০,০০০৳)</label>
+                            <input type="number" id="pay-step-4" min="0" value="0" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">৫ম ধাপ: ম্যানপাওয়ার হওয়ার পর (লক্ষ্য: ১,০০,০০০৳)</label>
+                            <input type="number" id="pay-step-5" min="0" value="0" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: 13-Step Progress Checklist -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                        <h4 class="text-sm font-bold text-emerald-700 uppercase tracking-wider">৪. কাজের অগ্রগতি (১৩টি ধাপ টিক দিন)</h4>
+                        <button type="button" onclick="toggleAllSteps()" class="text-xs text-emerald-600 font-semibold hover:underline">সবগুলো সিলেক্ট/আনসিলেক্ট</button>
+                    </div>
+                    <div id="modal-steps-checklist" class="space-y-2">
+                        <!-- Checkboxes populated by JS -->
+                    </div>
+                </div>
+
+            </form>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
+                <button type="button" onclick="closeCandidateModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition">
+                    বাতিল করুন
+                </button>
+                <button type="submit" form="candidate-form" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i>
+                    <span>তথ্য সেভ করুন</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: CONFIRM DELETE                      -->
+    <!-- ========================================== -->
+    <div id="delete-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">আপনি কি নিশ্চিত?</h3>
+            <p class="text-sm text-slate-500 mt-1">এই যাত্রীর সকল তথ্য ও টাকার হিসাব স্থায়ীভাবে মুছে ফেলা হবে।</p>
+            <div class="mt-5 flex gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">না, থাকুক</button>
+                <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm">হ্যাঁ, মুছে ফেলুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: HELP / HOW TO INSTALL AS APP        -->
+    <!-- ========================================== -->
+    <div id="help-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl fade-in space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-emerald-600"></i>
+                    <span>ফোনে অ্যাপ হিসেবে সেভ করার নিয়ম</span>
+                </h3>
+                <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="text-sm text-slate-600 space-y-2.5 leading-relaxed">
+                <p><strong>১. অ্যান্ড্রয়েড (Chrome ব্রাউজার):</strong> উপরে ডানপাশের থ্রি-ডট (<i class="fa-solid fa-ellipsis-vertical"></i>) মেনুতে ক্লিক করে <strong>"Add to Home screen"</strong> বা <strong>"Install app"</strong> চাপুন।</p>
+                <p><strong>২. আইফোন (Safari ব্রাউজার):</strong> নিচের শেয়ার (<i class="fa-solid fa-arrow-up-from-bracket"></i>) বাটনে ক্লিক করে <strong>"Add to Home Screen"</strong> সিলেক্ট করুন।</p>
+                <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-800">
+                    <strong>নোট:</strong> এই অ্যাপের তথ্যগুলো বর্তমানে আপনার ফোনের ব্রাউজারে সংরক্ষিত থাকে। এজেন্ট প্যানেলের জন্য ডিফল্ট পিন: <strong>1234</strong>
+                </div>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full py-2.5 bg-navy-900 text-white rounded-xl font-semibold text-sm">বুঝেছি</button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC               -->
+    <!-- ========================================== -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase project connection
+        const firebaseConfig = {
+            apiKey: "AIzaSyAziV_pDUdy40GWuDUbMfdVowGX_ICZ_tk",
+            authDomain: "amar-thikana-ba0d5.firebaseapp.com",
+            projectId: "amar-thikana-ba0d5",
+            storageBucket: "amar-thikana-ba0d5.firebasestorage.app",
+            messagingSenderId: "729410029136",
+            appId: "1:729410029136:web:eddf6400f935f6fdd97355",
+            measurementId: "G-4L4QCFD302"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const candidatesRef = db.collection("candidates");
+
+        // --- 13-STEP WORKFLOW DEFINITION ---
+        const WORKFLOW_STEPS = [
+            { id: 1, title: "পাসপোর্ট, বিএমইটি (BMET) ও ২ কপি ছবি জমা এবং ৫০,০০০ টাকা প্রদান", type: "payment", amount: "৫০,০০০৳" },
+            { id: 2, title: "মাইগ্রাম (MyEG) স্লিপ উত্তোলন", type: "process" },
+            { id: 3, title: "মেডিক্যালের তারিখ নির্ধারণ", type: "date", dateKey: "medicalDate" },
+            { id: 4, title: "মেডিক্যাল সম্পন্ন হওয়া", type: "process" },
+            { id: 5, title: "মেডিক্যাল রিপোর্ট পাওয়া", type: "process" },
+            { id: 6, title: "১,০০,০০০ (১ লাখ) টাকা জমা দেওয়া", type: "payment", amount: "১,০০,০০০৳" },
+            { id: 7, title: "কলিং পেপার (Calling Paper) আসা", type: "process" },
+            { id: 8, title: "২,০০,০০০ (২ লাখ) টাকা জমা দেওয়া", type: "payment", amount: "২,০০,০০০৳" },
+            { id: 9, title: "ই-ভিসা (e-Visa) আসা", type: "process" },
+            { id: 10, title: "১,০০,০০০ (১ লাখ) টাকা জমা দেওয়া", type: "payment", amount: "১,০০,০০০৳" },
+            { id: 11, title: "ম্যানপাওয়ার (Manpower) আসা", type: "process" },
+            { id: 12, title: "১,০০,০০০ (১ লাখ) টাকা জমা দেওয়া", type: "payment", amount: "১,০০,০০০৳" },
+            { id: 13, title: "টিকেট কাটা ও ফ্লাইটের সময়সূচি", type: "date", dateKey: "flightDate" }
+        ];
+
+        // --- INITIAL DEMO DATA ---
+        const DEFAULT_CANDIDATES = [
+            {
+                id: "cand-1",
+                name: "মোঃ রহিম উদ্দিন",
+                passport: "A01234567",
+                phone: "01712345678",
+                company: "Top Glove Corporation Bhd",
+                job: "ফ্যাক্টরি অপারেটর (Factory Worker)",
+                totalPackage: 550000,
+                medicalDate: "১২ অক্টোবর ২০২৬ (বনানী মেডিকেল সেন্টার)",
+                flightDate: "",
+                payments: {
+                    step1: 50000,
+                    step2: 100000,
+                    step3: 200000,
+                    step4: 0,
+                    step5: 0
+                },
+                completedSteps: [1, 2, 3, 4, 5, 6, 7, 8]
+            },
+            {
+                id: "cand-2",
+                name: "করিম শেখ",
+                passport: "B98765432",
+                phone: "01819876543",
+                company: "Gamuda Engineering Sdn Bhd",
+                job: "কনস্ট্রাকশন টেকনিশিয়ান",
+                totalPackage: 550000,
+                medicalDate: "০৫ নভেম্বর ২০২৬ (সম্পন্ন)",
+                flightDate: "",
+                payments: {
+                    step1: 50000,
+                    step2: 0,
+                    step3: 0,
+                    step4: 0,
+                    step5: 0
+                },
+                completedSteps: [1, 2, 3, 4]
+            }
+        ];
+
+        const STORAGE_KEY = "amr_thikana_candidates_v1";
+        let candidates = [];
+        let isAgentLoggedIn = false;
+
+        // --- INITIALIZATION ---
+        document.addEventListener("DOMContentLoaded", () => {
+            candidates = [];
+            renderModalStepsChecklist();
+            document.getElementById("cloud-status-badge")?.classList.remove("hidden");
+            auth.onAuthStateChanged(async user => {
+                isAgentLoggedIn = !!user;
+                if (user) {
+                    try {
+                        await loadCloudData();
+                        document.getElementById("agent-lock-screen").classList.add("hidden");
+                        document.getElementById("agent-dashboard-content").classList.remove("hidden");
+                        if (!document.getElementById("view-agent").classList.contains("hidden")) renderAgentDashboard();
+                        showToast("Firebase অনলাইন ডেটাবেজে সংযুক্ত হয়েছে!");
+                    } catch (err) { showToast("ডেটা লোড হয়নি: " + err.message, "error"); }
+                } else {
+                    document.getElementById("agent-lock-screen").classList.remove("hidden");
+                    document.getElementById("agent-dashboard-content").classList.add("hidden");
+                }
+            });
+        });
+
+        async function loadCloudData() {
+            const snapshot = await candidatesRef.get();
+            candidates = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates));
+            if (isAgentLoggedIn) renderAgentDashboard();
+        }
+
+        async function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates));
+            if (!auth.currentUser) throw new Error("আগে এজেন্ট হিসেবে লগইন করুন");
+            const batch = db.batch();
+            const snapshot = await candidatesRef.get();
+            snapshot.docs.forEach(doc => { if (!candidates.some(c => c.id === doc.id)) batch.delete(doc.ref); });
+            candidates.forEach(c => {
+                const { id, ...data } = c;
+                batch.set(candidatesRef.doc(id), data);
+            });
+            await batch.commit();
+        }
+
+        // --- HELPER: BENGALI NUMBER FORMATTER ---
+        function formatBDT(num) {
+            const n = Number(num) || 0;
+            return n.toLocaleString('en-IN') + " ৳";
+        }
+
+        function toBengaliDigits(str) {
+            const engToBn = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+            return String(str).replace(/[0-9]/g, w => engToBn[w]);
+        }
+
+        function calculateTotalPaid(payments) {
+            if (!payments) return 0;
+            return (Number(payments.step1) || 0) +
+                   (Number(payments.step2) || 0) +
+                   (Number(payments.step3) || 0) +
+                   (Number(payments.step4) || 0) +
+                   (Number(payments.step5) || 0);
+        }
+
+        // --- TOAST NOTIFICATIONS ---
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const bgColor = type === "error" ? "bg-rose-600" : (type === "info" ? "bg-navy-900" : "bg-emerald-600");
+            const icon = type === "error" ? "fa-circle-exclamation" : "fa-circle-check";
+            
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- NAVIGATION TABS ---
+        function switchTab(tab) {
+            const viewCand = document.getElementById("view-candidate");
+            const viewAgent = document.getElementById("view-agent");
+            const btnCand = document.getElementById("nav-btn-candidate");
+            const btnAgent = document.getElementById("nav-btn-agent");
+
+            if (tab === "candidate") {
+                viewCand.classList.remove("hidden");
+                viewAgent.classList.add("hidden");
+                
+                btnCand.className = "flex flex-col items-center justify-center gap-1 text-emerald-600 font-bold border-t-2 border-emerald-600 transition";
+                btnAgent.className = "flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-medium border-t-2 border-transparent transition";
+            } else {
+                viewCand.classList.add("hidden");
+                viewAgent.classList.remove("hidden");
+                
+                btnAgent.className = "flex flex-col items-center justify-center gap-1 text-emerald-600 font-bold border-t-2 border-emerald-600 transition";
+                btnCand.className = "flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-medium border-t-2 border-transparent transition";
+                
+                if (isAgentLoggedIn) {
+                    renderAgentDashboard();
+                }
+            }
+        }
+
+        // ==========================================
+        // CANDIDATE PORTAL LOGIC
+        // ==========================================
+        function quickSearch(passportNo) {
+            document.getElementById("passport-search-input").value = passportNo;
+            performSearch(passportNo);
+        }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            const query = document.getElementById("passport-search-input").value.trim().toUpperCase();
+            if (!query) return;
+            performSearch(query);
+        }
+
+        function performSearch(passportQuery) {
+            const found = candidates.find(c => c.passport.toUpperCase() === passportQuery.toUpperCase());
+            const resultArea = document.getElementById("candidate-result-area");
+            const emptyState = document.getElementById("candidate-empty-state");
+
+            if (!found) {
+                resultArea.classList.add("hidden");
+                emptyState.classList.remove("hidden");
+                showToast("দুঃখিত! এই পাসপোর্ট নাম্বারে কোনো তথ্য পাওয়া যায়নি।", "error");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            resultArea.classList.remove("hidden");
+
+            const totalPaid = calculateTotalPaid(found.payments);
+            const totalPackage = Number(found.totalPackage) || 550000;
+            const dueAmount = Math.max(0, totalPackage - totalPaid);
+            const completedCount = found.completedSteps ? found.completedSteps.length : 0;
+            const progressPercent = Math.round((completedCount / WORKFLOW_STEPS.length) * 100);
+
+            // Determine current active step (first non-completed step)
+            let currentStepId = null;
+            for (let s of WORKFLOW_STEPS) {
+                if (!found.completedSteps.includes(s.id)) {
+                    currentStepId = s.id;
+                    break;
+                }
+            }
+
+            // Build Timeline HTML
+            const timelineHTML = WORKFLOW_STEPS.map((step, index) => {
+                const isDone = found.completedSteps.includes(step.id);
+                const isCurrent = step.id === currentStepId;
+                const isLast = index === WORKFLOW_STEPS.length - 1;
+
+                let statusBadge = "";
+                let circleClass = "bg-slate-200 text-slate-500 border-slate-300";
+                let cardClass = "bg-white border-slate-200/80";
+                let titleClass = "text-slate-600";
+
+                if (isDone) {
+                    circleClass = "bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/30";
+                    cardClass = "bg-emerald-50/40 border-emerald-200";
+                    titleClass = "text-slate-900 font-semibold";
+                    statusBadge = `<span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">সম্পন্ন</span>`;
+                } else if (isCurrent) {
+                    circleClass = "bg-amber-500 text-white border-amber-500 ring-4 ring-amber-500/20";
+                    cardClass = "bg-amber-50/60 border-amber-300 shadow-xs";
+                    titleClass = "text-navy-900 font-bold";
+                    statusBadge = `<span class="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full animate-pulse">চলমান ধাপ</span>`;
+                } else {
+                    statusBadge = `<span class="text-[11px] font-medium bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">অপেক্ষমাণ</span>`;
+                }
+
+                // Extra info like dates
+                let extraNote = "";
+                if (step.id === 3 && found.medicalDate) {
+                    extraNote = `<div class="mt-1.5 text-xs font-semibold text-navy-800 bg-white/80 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200">
+                        <i class="fa-regular fa-calendar-check text-emerald-600"></i> তারিখ: ${found.medicalDate}
+                    </div>`;
+                }
+                if (step.id === 13 && found.flightDate) {
+                    extraNote = `<div class="mt-1.5 text-xs font-semibold text-emerald-900 bg-emerald-100/80 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-300">
+                        <i class="fa-solid fa-plane-up text-emerald-700"></i> ফ্লাইট: ${found.flightDate}
+                    </div>`;
+                }
+
+                return `
+                    <div class="relative flex gap-3.5">
+                        <!-- Vertical Connector Line -->
+                        ${!isLast ? `<div class="absolute left-4 top-8 bottom-[-12px] w-0.5 ${isDone ? 'bg-emerald-500' : 'bg-slate-200'}"></div>` : ''}
+                        
+                        <!-- Step Indicator Circle -->
+                        <div class="relative z-10 w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 text-xs font-bold mt-0.5 ${circleClass}">
+                            ${isDone ? '<i class="fa-solid fa-check"></i>' : toBengaliDigits(step.id)}
+                        </div>
+
+                        <!-- Step Content Card -->
+                        <div class="flex-1 p-3 rounded-xl border ${cardClass} mb-3 transition">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-sm ${titleClass} leading-snug">${step.title}</p>
+                                <div class="shrink-0">${statusBadge}</div>
+                            </div>
+                            ${extraNote}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            resultArea.innerHTML = `
+                <!-- Candidate Profile Card -->
+                <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-2xl p-5 shadow-md relative overflow-hidden">
+                    <div class="absolute right-[-20px] top-[-20px] text-white/5 text-8xl pointer-events-none">
+                        <i class="fa-solid fa-passport"></i>
+                    </div>
+                    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-white/10 pb-3.5">
+                        <div>
+                            <span class="text-xs text-emerald-400 font-semibold uppercase tracking-wider">যাত্রীর প্রোফাইল</span>
+                            <h3 class="text-xl font-bold mt-0.5">${found.name}</h3>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-right">
+                            <span class="block text-[10px] text-slate-300 uppercase">পাসপোর্ট নাম্বার</span>
+                            <span class="font-mono font-bold text-base tracking-wider text-emerald-300">${found.passport}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3.5 text-sm">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-emerald-400 shrink-0">
+                                <i class="fa-solid fa-building"></i>
+                            </div>
+                            <div>
+                                <span class="block text-[11px] text-slate-400">কোম্পানির নাম (মালয়েশিয়া)</span>
+                                <span class="font-semibold text-white">${found.company}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-emerald-400 shrink-0">
+                                <i class="fa-solid fa-briefcase"></i>
+                            </div>
+                            <div>
+                                <span class="block text-[11px] text-slate-400">কাজের ধরন / পদবী</span>
+                                <span class="font-semibold text-white">${found.job}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial / Payment Summary Card -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sack-dollar text-emerald-600"></i>
+                            <span>টাকা জমার হিসাব</span>
+                        </h4>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${dueAmount === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${dueAmount === 0 ? 'সম্পূর্ণ পরিশোধিত' : 'বকেয়া চলমান'}
+                        </span>
+                    </div>
+
+                    <!-- 3 Boxes -->
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-slate-50 border border-slate-200/80 p-3 rounded-xl">
+                            <span class="block text-[11px] text-slate-500 font-medium">মোট চুক্তি</span>
+                            <span class="block text-sm sm:text-base font-bold text-slate-800 mt-0.5">${formatBDT(totalPackage)}</span>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+                            <span class="block text-[11px] text-emerald-700 font-medium">মোট জমা</span>
+                            <span class="block text-sm sm:text-base font-bold text-emerald-700 mt-0.5">${formatBDT(totalPaid)}</span>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                            <span class="block text-[11px] text-rose-700 font-medium">বাকি আছে</span>
+                            <span class="block text-sm sm:text-base font-bold text-rose-700 mt-0.5">${formatBDT(dueAmount)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Installment Breakdown -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 space-y-2 text-xs">
+                        <p class="font-bold text-slate-700 mb-1.5">ধাপ অনুযায়ী জমার বিবরণ:</p>
+                        <div class="flex justify-between py-1 border-b border-slate-200/60">
+                            <span class="text-slate-600">১ম ধাপ (পাসপোর্ট জমার সাথে):</span>
+                            <span class="font-bold text-slate-900">${formatBDT(found.payments.step1)}</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-200/60">
+                            <span class="text-slate-600">২য় ধাপ (মেডিক্যাল রিপোর্টের পর):</span>
+                            <span class="font-bold text-slate-900">${formatBDT(found.payments.step2)}</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-200/60">
+                            <span class="text-slate-600">৩য় ধাপ (কলিং পেপার আসার পর):</span>
+                            <span class="font-bold text-slate-900">${formatBDT(found.payments.step3)}</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-200/60">
+                            <span class="text-slate-600">৪র্থ ধাপ (ই-ভিসা আসার পর):</span>
+                            <span class="font-bold text-slate-900">${formatBDT(found.payments.step4)}</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span class="text-slate-600">৫ম ধাপ (ম্যানপাওয়ার হওয়ার পর):</span>
+                            <span class="font-bold text-slate-900">${formatBDT(found.payments.step5)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 13-Step Progress Tracker -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-emerald-600"></i>
+                            <span>কাজের বর্তমান অগ্রগতি</span>
+                        </h4>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                            ${toBengaliDigits(completedCount)} / ১৩ ধাপ (${toBengaliDigits(progressPercent)}%)
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-5">
+                        <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                    </div>
+
+                    <!-- Vertical Steps -->
+                    <div class="mt-2">
+                        ${timelineHTML}
+                    </div>
+                </div>
+
+                <!-- Mandatory Notice Box -->
+                <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-2xl p-4 shadow-xs flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-amber-800">জরুরি নোটিশ</h5>
+                        <p class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">
+                            সকল কাগজপত্র সংগ্রহ করতে আপনার এজেন্ট এর সাথে যোগাযোগ করুন।
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // AGENT ADMIN DASHBOARD LOGIC
+        // ==========================================
+        async function handleAgentLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById("agent-email-input").value.trim();
+            const password = document.getElementById("agent-password-input").value;
+            const button = document.getElementById("agent-login-button");
+            button.disabled = true; button.textContent = "লগইন হচ্ছে...";
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (err) {
+                showToast("লগইন হয়নি: " + (err.code === "auth/invalid-credential" ? "Gmail বা Password সঠিক নয়" : err.message), "error");
+            } finally { button.disabled = false; button.innerHTML = 'ড্যাশবোর্ডে প্রবেশ করুন <i class="fa-solid fa-lock-open ml-1"></i>'; }
+        }
+
+        async function logoutAgent() {
+            await auth.signOut();
+            candidates = [];
+            document.getElementById("agent-email-input").value = "";
+            document.getElementById("agent-password-input").value = "";
+            showToast("ড্যাশবোর্ড থেকে নিরাপদে লগআউট হয়েছে", "info");
+        }
+
+        function renderAgentDashboard() {
+            // Calculate global stats
+            let totalCandidates = candidates.length;
+            let totalCollected = 0;
+            let totalDue = 0;
+
+            candidates.forEach(c => {
+                const paid = calculateTotalPaid(c.payments);
+                const pkg = Number(c.totalPackage) || 550000;
+                totalCollected += paid;
+                totalDue += Math.max(0, pkg - paid);
+            });
+
+            document.getElementById("agent-stats-grid").innerHTML = `
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 text-center">
+                    <span class="block text-xs text-slate-500 font-medium">মোট যাত্রী</span>
+                    <span class="block text-xl font-bold text-navy-900 mt-1">${toBengaliDigits(totalCandidates)} জন</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 text-center">
+                    <span class="block text-xs text-emerald-700 font-medium">মোট আদায়</span>
+                    <span class="block text-base sm:text-lg font-bold text-emerald-600 mt-1">${formatBDT(totalCollected)}</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 text-center">
+                    <span class="block text-xs text-rose-700 font-medium">মোট বকেয়া</span>
+                    <span class="block text-base sm:text-lg font-bold text-rose-600 mt-1">${formatBDT(totalDue)}</span>
+                </div>
+            `;
+
+            renderAgentCandidateList();
+        }
+
+        function renderAgentCandidateList() {
+            const filterText = (document.getElementById("agent-filter-input").value || "").trim().toLowerCase();
+            const listContainer = document.getElementById("agent-candidate-list");
+
+            const filtered = candidates.filter(c => 
+                c.name.toLowerCase().includes(filterText) ||
+                c.passport.toLowerCase().includes(filterText) ||
+                c.company.toLowerCase().includes(filterText)
+            );
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-sm">
+                        কোনো যাত্রীর তথ্য পাওয়া যায়নি। নতুন যাত্রী যোগ করতে উপরের বাটনে ক্লিক করুন।
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(c => {
+                const paid = calculateTotalPaid(c.payments);
+                const pkg = Number(c.totalPackage) || 550000;
+                const due = Math.max(0, pkg - paid);
+                const stepsDone = c.completedSteps ? c.completedSteps.length : 0;
+
+                return `
+                    <div class="border border-slate-200 rounded-xl p-4 hover:border-emerald-300 bg-slate-50/50 transition">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-bold text-slate-900 text-base">${c.name}</h4>
+                                    <span class="font-mono text-xs font-bold bg-navy-900 text-emerald-300 px-2 py-0.5 rounded-md">${c.passport}</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1">
+                                    <i class="fa-solid fa-building text-slate-400 mr-1"></i> ${c.company} • <span class="text-slate-500">${c.job}</span>
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="openCandidateModal('${c.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <span>আপডেট</span>
+                                </button>
+                                <button onclick="promptDeleteCandidate('${c.id}')" class="bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 p-2 rounded-lg text-xs transition" title="মুছে ফেলুন">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-3">
+                                <span class="text-emerald-700 font-semibold">জমা: ${formatBDT(paid)}</span>
+                                <span class="text-rose-600 font-semibold">বাকি: ${formatBDT(due)}</span>
+                            </div>
+                            <span class="bg-white border border-slate-200 px-2.5 py-0.5 rounded-full font-semibold text-slate-700">
+                                অগ্রগতি: ${toBengaliDigits(stepsDone)}/১৩ ধাপ
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // ==========================================
+        // ADD / EDIT MODAL LOGIC
+        // ==========================================
+        function renderModalStepsChecklist() {
+            const container = document.getElementById("modal-steps-checklist");
+            container.innerHTML = WORKFLOW_STEPS.map(step => `
+                <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition select-none">
+                    <input type="checkbox" name="workflow_step" value="${step.id}" class="mt-0.5 w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+                    <span class="text-xs sm:text-sm text-slate-800 font-medium leading-snug">
+                        <strong class="text-emerald-700">${toBengaliDigits(step.id)}.</strong> ${step.title}
+                    </span>
+                </label>
+            `).join("");
+        }
+
+        function toggleAllSteps() {
+            const checkboxes = document.querySelectorAll('input[name="workflow_step"]');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            checkboxes.forEach(cb => cb.checked = !allChecked);
+        }
+
+        function openCandidateModal(candidateId = null) {
+            const modal = document.getElementById("candidate-modal");
+            const form = document.getElementById("candidate-form");
+            form.reset();
+
+            const checkboxes = document.querySelectorAll('input[name="workflow_step"]');
+            checkboxes.forEach(cb => cb.checked = false);
+
+            if (candidateId) {
+                const cand = candidates.find(c => c.id === candidateId);
+                if (!cand) return;
+
+                document.getElementById("modal-title").innerHTML = `<i class="fa-solid fa-pen-to-square text-emerald-400"></i> <span>তথ্য আপডেট: ${cand.name}</span>`;
+                document.getElementById("edit-candidate-id").value = cand.id;
+                document.getElementById("field-name").value = cand.name;
+                document.getElementById("field-passport").value = cand.passport;
+                document.getElementById("field-phone").value = cand.phone || "";
+                document.getElementById("field-company").value = cand.company;
+                document.getElementById("field-job").value = cand.job;
+                document.getElementById("field-total-package").value = cand.totalPackage || 550000;
+                document.getElementById("field-medical-date").value = cand.medicalDate || "";
+                document.getElementById("field-flight-date").value = cand.flightDate || "";
+
+                document.getElementById("pay-step-1").value = cand.payments?.step1 || 0;
+                document.getElementById("pay-step-2").value = cand.payments?.step2 || 0;
+                document.getElementById("pay-step-3").value = cand.payments?.step3 || 0;
+                document.getElementById("pay-step-4").value = cand.payments?.step4 || 0;
+                document.getElementById("pay-step-5").value = cand.payments?.step5 || 0;
+
+                if (cand.completedSteps) {
+                    checkboxes.forEach(cb => {
+                        if (cand.completedSteps.includes(Number(cb.value))) {
+                            cb.checked = true;
+                        }
+                    });
+                }
+            } else {
+                document.getElementById("modal-title").innerHTML = `<i class="fa-solid fa-user-plus text-emerald-400"></i> <span>নতুন যাত্রী যোগ করুন</span>`;
+                document.getElementById("edit-candidate-id").value = "";
+                document.getElementById("field-total-package").value = 550000;
+            }
+
+            modal.classList.remove("hidden");
+        }
+
+        function closeCandidateModal() {
+            document.getElementById("candidate-modal").classList.add("hidden");
+        }
+
+        async function saveCandidateData(e) {
+            e.preventDefault();
+
+            const id = document.getElementById("edit-candidate-id").value;
+            const passport = document.getElementById("field-passport").value.trim().toUpperCase();
+
+            // Check duplicate passport
+            const duplicate = candidates.find(c => c.passport.toUpperCase() === passport && c.id !== id);
+            if (duplicate) {
+                showToast("এই পাসপোর্ট নাম্বারটি ইতিমধ্যে তালিকায় আছে!", "error");
+                return;
+            }
+
+            const checkedSteps = Array.from(document.querySelectorAll('input[name="workflow_step"]:checked'))
+                .map(cb => Number(cb.value))
+                .sort((a, b) => a - b);
+
+            const candidateObj = {
+                id: id || "cand-" + Date.now(),
+                name: document.getElementById("field-name").value.trim(),
+                passport: passport,
+                phone: document.getElementById("field-phone").value.trim(),
+                company: document.getElementById("field-company").value.trim(),
+                job: document.getElementById("field-job").value.trim(),
+                totalPackage: Number(document.getElementById("field-total-package").value) || 550000,
+                medicalDate: document.getElementById("field-medical-date").value.trim(),
+                flightDate: document.getElementById("field-flight-date").value.trim(),
+                payments: {
+                    step1: Number(document.getElementById("pay-step-1").value) || 0,
+                    step2: Number(document.getElementById("pay-step-2").value) || 0,
+                    step3: Number(document.getElementById("pay-step-3").value) || 0,
+                    step4: Number(document.getElementById("pay-step-4").value) || 0,
+                    step5: Number(document.getElementById("pay-step-5").value) || 0,
+                },
+                completedSteps: checkedSteps
+            };
+
+            if (id) {
+                const idx = candidates.findIndex(c => c.id === id);
+                if (idx !== -1) candidates[idx] = candidateObj;
+                showToast("যাত্রীর তথ্য সফলভাবে আপডেট হয়েছে!");
+            } else {
+                candidates.unshift(candidateObj);
+                showToast("নতুন যাত্রী সফলভাবে যুক্ত হয়েছে!");
+            }
+
+            try { await saveData(); }
+            catch (err) { showToast("অনলাইনে সংরক্ষণ হয়নি: " + err.message, "error"); return; }
+            closeCandidateModal();
+            renderAgentDashboard();
+
+            // Also refresh candidate search view if currently viewing this passport
+            const currentSearchVal = document.getElementById("passport-search-input").value.trim().toUpperCase();
+            if (currentSearchVal === passport) {
+                performSearch(passport);
+            }
+        }
+
+        // ==========================================
+        // DELETE & RESET LOGIC
+        // ==========================================
+        let candidateToDeleteId = null;
+
+        function promptDeleteCandidate(id) {
+            candidateToDeleteId = id;
+            document.getElementById("delete-modal").classList.remove("hidden");
+            document.getElementById("confirm-delete-btn").onclick = async () => {
+                candidates = candidates.filter(c => c.id !== candidateToDeleteId);
+                try { await saveData(); renderAgentDashboard(); closeDeleteModal(); showToast("যাত্রীর রেকর্ড মুছে ফেলা হয়েছে।", "info"); }
+                catch (err) { showToast("মুছতে সমস্যা হয়েছে: " + err.message, "error"); }
+            };
+        }
+
+        function closeDeleteModal() {
+            document.getElementById("delete-modal").classList.add("hidden");
+            candidateToDeleteId = null;
+        }
+
+        async function resetDemoData() {
+            if (!confirm("সতর্কতা: Firestore থেকে সব যাত্রীর রেকর্ড মুছে যাবে। নিশ্চিত?")) return;
+            candidates = [];
+            try { await saveData(); renderAgentDashboard(); showToast("সব যাত্রীর রেকর্ড মুছে ফেলা হয়েছে।", "info"); }
+            catch (err) { showToast("মুছতে সমস্যা হয়েছে: " + err.message, "error"); }
+        }
+
+        // ==========================================
+        // HELP MODAL
+        // ==========================================
+        function showHelpModal() {
+            document.getElementById("help-modal").classList.remove("hidden");
+        }
+        function closeHelpModal() {
+            document.getElementById("help-modal").classList.add("hidden");
+        }
+    </script>
+</body>
+</html>
